@@ -442,10 +442,10 @@
       reference number for our records.
     </p>
     <p style="max-width:600px;color:var(--vermillion);font-size:16px;font-weight:600;margin-bottom:10px;">
-      Seats are filling fast — we have only <span id="seatsLeft">12 seats</span> left. Please register soon to save your place!
+      Our registration is now full, but you are still more than welcome to register. Please register even if you can attend only part of the day, it helps us plan the hall and prasadam for everyone.
     </p>
     <p style="max-width:600px;color:var(--vermillion);font-size:14px;font-weight:500;margin-bottom:22px;">
-      To make sure a seat and a plate of prasadam are waiting for you, we kindly ask every guest to register soon — our hall holds 250 guests in total, and once they're taken, registration will close. It only takes a minute — and it helps us prepare with love.
+      To make sure a seat and a plate of prasadam are waiting for you, we kindly ask every guest to register soon — our hall holds 250 guests in total. It only takes a minute — and it helps us prepare with love.
     </p>
 
     <div id="formStage">
@@ -854,20 +854,15 @@ function showClosed(){
   document.querySelectorAll('#register .container > p').forEach(p => p.style.display='none');
 }
 
-/* Ask the backend for the headcount; if we're at capacity, close the form.
- * Also keeps the "seats left" line above the form live: the number comes
- * from the same headcount, so it drops on its own as seats fill.
- * Fails open: any error leaves the form usable and the backend still guards. */
+/* Ask the backend for the headcount; if it ever reports full, close the
+ * form. Registration is currently uncapped, so the backend reports
+ * full:false and the form simply stays open.
+ * Fails open: any error leaves the form usable. */
 async function checkCapacity(){
   try{
     const res = await fetch(SCRIPT_URL + '?page=capacity');
     const data = await res.json();
     if(data && data.full){ showClosed(); return; }
-    if(data && typeof data.total === 'number' && typeof data.capacity === 'number'){
-      const left = Math.max(0, data.capacity - data.total);
-      const el = document.getElementById('seatsLeft');
-      if(el) el.textContent = left + (left === 1 ? ' seat' : ' seats');
-    }
   }catch(e){ /* leave the form up */ }
 }
 checkCapacity();
