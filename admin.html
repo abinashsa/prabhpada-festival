@@ -20,8 +20,8 @@
   .tab { padding:8px 18px; border:1px solid #e8dcc3; background:var(--card); border-radius:20px; cursor:pointer; font-family:Georgia,serif; font-size:15px; color:var(--ink); }
   .tab.active { background:var(--gold); color:#fff; border-color:var(--gold); }
   .exportbtn { margin-left:auto; background:transparent; color:var(--ink); }
-  #tab-reg, #tab-don, #tab-exp, #tab-trash { overflow-x:auto; }
-  #tab-reg table, #tab-don table, #tab-exp table, #tab-trash table { min-width:560px; }
+  #tab-reg, #tab-don, #tab-exp, #tab-inkind, #tab-trash { overflow-x:auto; }
+  #tab-reg table, #tab-don table, #tab-exp table, #tab-inkind table, #tab-trash table { min-width:560px; }
   table { width:100%; border-collapse:collapse; font-size:14px; }
   th, td { text-align:left; padding:8px 6px; border-bottom:1px solid #eee3cc; vertical-align:top; }
   th { color:#8a7a5f; font-weight:normal; font-style:italic; }
@@ -66,6 +66,7 @@
       <button class="tab active" onclick="showTab('reg',this)">Registrations</button>
       <button class="tab" onclick="showTab('don',this)">Donations</button>
       <button class="tab" onclick="showTab('exp',this)">Expenses</button>
+      <button class="tab" onclick="showTab('inkind',this)">In-Kind</button>
       <button class="tab" id="trashTabBtn" onclick="showTab('trash',this)">Trash</button>
       <button class="tab" onclick="showTab('email',this)">Email</button>
       <button class="exportbtn" onclick="exportCSV()">Export CSV</button>
@@ -143,6 +144,31 @@
       </form>
       <div id="reimbTable" style="margin-top:12px"></div>
     </div>
+    <div class="card hidden" id="tab-inkind">
+      <h3 style="margin-top:0">Add in-kind donation</h3>
+      <p style="color:#8a7a5f;font-size:14px;margin-top:0">For purchases someone bought for the festival and <b>donated</b> — the receipt is the proof. These are <b>not</b> expenses and there is <b>no reimbursement</b>: the amount is counted once in the Donations total.</p>
+      <form id="inkindForm">
+        <div class="row">
+          <input name="date" type="date" required>
+          <input name="donorName" placeholder="Donor name" required>
+        </div>
+        <div class="row">
+          <input name="email" type="email" placeholder="Donor email (for matching)">
+          <input name="vendor" placeholder="Store (e.g. Costco)" required>
+        </div>
+        <div class="row">
+          <input name="description" placeholder="What was bought">
+          <input name="amount" type="number" step="0.01" min="0" placeholder="Amount (USD)" required>
+        </div>
+        <div class="row">
+          <input name="receipt" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp">
+        </div>
+        <button type="submit">Save in-kind donation</button>
+        <span id="inkindMsg" style="margin-left:10px"></span>
+      </form>
+      <hr style="border:none;border-top:1px solid #eee3cc;margin:16px 0">
+      <div id="inkindTable"></div>
+    </div>
     <div class="card hidden" id="tab-trash"></div>
     <div class="card hidden" id="tab-email">
       <h3 style="margin-top:0">Send email</h3>
@@ -185,8 +211,8 @@
 <script>
 var KEY = '';
 var BASE = 'https://festival-api.abinash-a-sahoo.workers.dev/';
-var REG = [], DON = [], EXP = [], REIMB = [];
-var TRASH = {registrations:[], donations:[], expenses:[], reimbursements:[]};
+var REG = [], DON = [], EXP = [], REIMB = [], INKIND = [];
+var TRASH = {registrations:[], donations:[], expenses:[], reimbursements:[], inkind:[]};
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function money(n){ return '$' + (parseFloat(n)||0).toFixed(2); }
 function fdate(s){ if(!s) return ''; try{ return new Date(s).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); }catch(e){ return s; } }
@@ -202,8 +228,8 @@ async function unlock(){
   load();
   prefillEmailTab();
 }
-async function load(){   try {     var r = await fetch(BASE + '?page=admindata', {headers:{'X-Admin-Key': KEY}});     var j = await r.json();     if(!j.ok){ document.getElementById('stats').innerHTML = '<div class="card" style="color:#a00">Error: ' + esc(j.error || 'Could not load.') + '</div>'; return; }     var s = j.summary;     REG = j.registrations || [];     DON = j.donations || [];     EXP = j.expenses || [];     REIMB = j.reimbursements || [];     document.getElementById('stats').innerHTML =       stat(money(s.donations),'Donations (' + s.donationCount + ')') +       stat(s.attendees,'Attendees') +       stat(money(s.expenses),'Expenses') +       stat(money(s.reimbursements || 0),'Reimbursements') +       stat(money(s.donations - s.expenses),'Net') + stat(s.visitorTotal || 0,'Unique visitors \u00b7 today ' + (s.visitorToday || 0) + ' \u00b7 7-day ' + (s.visitorWeek || 0));     document.getElementById('tab-reg').innerHTML = regTable(REG);     document.getElementById('donTable').innerHTML = donTable(DON);     document.getElementById('expTable').innerHTML = expTable(EXP);     document.getElementById('payerSummary').innerHTML = payerSummary(EXP, REIMB);     document.getElementById('reimbTable').innerHTML = reimbTable(REIMB);     TRASH = j.trash || {registrations:[], donations:[], expenses:[], reimbursements:[]};     document.getElementById('tab-trash').innerHTML = trashHTML();
-     refreshBlastCount();     var tn = (TRASH.registrations||[]).length + (TRASH.donations||[]).length + (TRASH.expenses||[]).length;     document.getElementById('trashTabBtn').textContent = 'Trash' + (tn ? ' (' + tn + ')' : '');   } catch(e) {     document.getElementById('stats').innerHTML = '<div class="card" style="color:#a00">Connection error: ' + esc(e.message) + '</div>';   } }
+async function load(){   try {     var r = await fetch(BASE + '?page=admindata', {headers:{'X-Admin-Key': KEY}});     var j = await r.json();     if(!j.ok){ document.getElementById('stats').innerHTML = '<div class="card" style="color:#a00">Error: ' + esc(j.error || 'Could not load.') + '</div>'; return; }     var s = j.summary;     REG = j.registrations || [];     DON = j.donations || [];     EXP = j.expenses || [];     REIMB = j.reimbursements || [];     INKIND = j.inkind || [];     document.getElementById('stats').innerHTML =       stat(money(s.donations),'Donations (' + s.donationCount + ')') +       stat(s.attendees,'Attendees') +       stat(money(s.expenses),'Expenses') +       stat(money(s.reimbursements || 0),'Reimbursements') +       stat(money(s.inkindTotal || 0),'In-Kind Donations (' + (s.inkindCount || 0) + ')') +       stat(money(s.donations - s.expenses),'Net') + stat(s.visitorTotal || 0,'Unique visitors \u00b7 today ' + (s.visitorToday || 0) + ' \u00b7 7-day ' + (s.visitorWeek || 0));     document.getElementById('tab-reg').innerHTML = regTable(REG);     document.getElementById('donTable').innerHTML = donTable(DON);     document.getElementById('expTable').innerHTML = expTable(EXP);     document.getElementById('payerSummary').innerHTML = payerSummary(EXP, REIMB);     document.getElementById('reimbTable').innerHTML = reimbTable(REIMB);     document.getElementById('inkindTable').innerHTML = inkindTable(INKIND);     TRASH = j.trash || {registrations:[], donations:[], expenses:[], reimbursements:[], inkind:[]};     document.getElementById('tab-trash').innerHTML = trashHTML();
+     refreshBlastCount();     var tn = (TRASH.registrations||[]).length + (TRASH.donations||[]).length + (TRASH.expenses||[]).length + (TRASH.inkind||[]).length;     document.getElementById('trashTabBtn').textContent = 'Trash' + (tn ? ' (' + tn + ')' : '');   } catch(e) {     document.getElementById('stats').innerHTML = '<div class="card" style="color:#a00">Connection error: ' + esc(e.message) + '</div>';   } }
 function stat(v,l){ return '<div class="stat card"><div class="v">'+v+'</div><div class="l">'+l+'</div></div>'; }
 function regTable(rows){
   if(!rows.length) return '<p style="color:#8a7a5f">No registrations yet.</p>';
@@ -284,13 +310,13 @@ async function delReimb(id){
   if(j.ok) load(); else alert(j.error || 'Delete failed.');
 }
 function showTab(name, el){
-  ['reg','don','exp','trash','email'].forEach(function(t){ document.getElementById('tab-'+t).classList.add('hidden'); });
+  ['reg','don','exp','inkind','trash','email'].forEach(function(t){ document.getElementById('tab-'+t).classList.add('hidden'); });
   document.getElementById('tab-'+name).classList.remove('hidden');
   document.querySelectorAll('.tab').forEach(function(b){ b.classList.remove('active'); });
   el.classList.add('active');
 }
 function activeTabName(){
-  var tabs = ['reg','don','exp','trash','email'];
+  var tabs = ['reg','don','exp','inkind','trash','email'];
   for(var i=0;i<tabs.length;i++){ if(!document.getElementById('tab-'+tabs[i]).classList.contains('hidden')) return tabs[i]; }
   return 'reg';
 }
@@ -316,7 +342,9 @@ function exportCSV(){
     don: { file:'donations-'+stamp+'.csv', data:DON,
       cols:['created_at','donor_name','email','amount','source','matched','receipt_no'] },
     exp: { file:'expenses-'+stamp+'.csv', data:EXP,
-      cols:['date','created_at','vendor','description','amount','reference'] }
+      cols:['date','created_at','vendor','description','amount','reference'] },
+    inkind: { file:'inkind-donations-'+stamp+'.csv', data:INKIND,
+      cols:['date','created_at','donor_name','email','vendor','description','amount'] }
   }[t];
   if(!cfg.data.length){ alert('Nothing to export.'); return; }
   downloadCSV(cfg.file, cfg.cols, cfg.data);
@@ -326,6 +354,25 @@ async function viewReceipt(id){
   if(!r.ok){ alert('Could not open receipt.'); return; }
   var b = await r.blob();
   window.open(URL.createObjectURL(b), '_blank');
+}
+function inkindTable(rows){
+  if(!rows.length) return '<p style="color:#8a7a5f">No in-kind donations yet.</p>';
+  var h = '<table><tr><th>Date</th><th>Donor</th><th>Store</th><th>Description</th><th>Amount</th><th>Receipt</th><th></th></tr>';
+  rows.forEach(function(r){ var rc = r.r2_key ? '<button class="ghost" style="padding:4px 10px;font-size:13px" onclick="viewInkindReceipt('+r.id+')">View</button>' : '—'; h += '<tr><td>'+esc(r.date||fdate(r.created_at))+'</td><td>'+esc(r.donor_name)+'</td><td>'+esc(r.vendor)+'</td><td>'+esc(r.description)+ '</td><td>'+money(r.amount)+'</td><td>'+rc+ '</td><td><button class="danger" onclick="delInkind(this,'+r.id+')">Delete</button></td></tr>'; });
+  return h + '</table>';
+}
+async function viewInkindReceipt(id){
+  var r = await fetch(BASE + '?page=receipt&kind=inkind&id=' + id, {headers:{'X-Admin-Key': KEY}});
+  if(!r.ok){ alert('Could not open receipt.'); return; }
+  var b = await r.blob();
+  window.open(URL.createObjectURL(b), '_blank');
+}
+async function delInkind(btn, id){
+  if(!armStep(btn)) return;
+  btn.disabled = true; btn.textContent = 'Deleting…';
+  var r = await fetch(BASE, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'deleteinkind', id:id, key:KEY})});
+  var j = await r.json();
+  if(j.ok) load(); else { alert(j.error || 'Delete failed.'); load(); }
 }
 function disarmBtn(b){ if(!b) return; delete b.dataset.armed; b.classList.remove('armed'); if(b.dataset.label) b.textContent = b.dataset.label; if(b._t){ clearTimeout(b._t); b._t = null; } }
 function armStep(b){
@@ -363,7 +410,7 @@ async function delReg(btn, id){
   }catch(e){ alert('Connection error: ' + e.message); load(); }
 }
 function trashHTML(){
-  var tr = TRASH.registrations || [], td = TRASH.donations || [], te = TRASH.expenses || [], tb = TRASH.reimbursements || [];
+  var tr = TRASH.registrations || [], td = TRASH.donations || [], te = TRASH.expenses || [], tb = TRASH.reimbursements || [], tk = TRASH.inkind || [];
   var h = '<h3 style="margin-top:0">Trash</h3>' +
     '<p style="color:#8a7a5f;font-size:14px;margin-top:0">Deleted and cancelled items rest here and do not count toward totals. <b>Restore</b> brings an item back; <b>Delete forever</b> removes it permanently.</p>';
   h += '<h4>Cancelled registrations (' + tr.length + ')</h4>';
@@ -403,7 +450,30 @@ function trashHTML(){
     });
     h += '</table>';
   }
+  h += '<h4>Deleted in-kind donations (' + tk.length + ')</h4>';
+  if(!tk.length) h += '<p style="color:#8a7a5f">None.</p>';
+  else {
+    h += '<table><tr><th>Date</th><th>Donor</th><th>Store</th><th>Description</th><th>Amount</th><th>Receipt</th><th></th></tr>';
+    tk.forEach(function(r){
+      var rc = r.r2_key ? '<button class="ghost" style="padding:4px 10px;font-size:13px" onclick="viewInkindReceipt('+r.id+')">View</button>' : '—';
+      h += '<tr><td>'+esc(r.date||fdate(r.created_at))+'</td><td>'+esc(r.donor_name)+'</td><td>'+esc(r.vendor)+'</td><td>'+esc(r.description)+'</td><td>'+money(r.amount)+'</td><td>'+rc+'</td><td style="white-space:nowrap"><button class="small" onclick="restoreInkind('+r.id+',this)">Restore</button> <button class="danger" onclick="wipeInkind(this,'+r.id+')">Delete forever</button></td></tr>';
+    });
+    h += '</table>';
+  }
   return h;
+}
+async function restoreInkind(id, btn){
+  btn.disabled = true; btn.textContent = 'Restoring…';
+  var r = await fetch(BASE, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'restoreinkind', id:id, key:KEY})});
+  var j = await r.json();
+  if(j.ok) load(); else { alert(j.error || 'Restore failed.'); load(); }
+}
+async function wipeInkind(btn, id){
+  if(!armStep(btn)) return;
+  btn.disabled = true; btn.textContent = 'Deleting…';
+  var r = await fetch(BASE, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'permdeleteinkind', id:id, key:KEY})});
+  var j = await r.json();
+  if(j.ok) load(); else { alert(j.error || 'Delete failed.'); load(); }
 }
 async function restoreReimb(id, btn){
   btn.disabled = true; btn.textContent = 'Restoring…';
@@ -637,6 +707,17 @@ document.getElementById('expForm').addEventListener('submit', async function(e){
   var r = await fetch(BASE, {method:'POST', body: fd});
   var j = await r.json();
   if(j.ok){ msg.textContent = 'Saved.'; msg.className='okmsg'; e.target.reset(); load(); }
+  else { msg.textContent = j.error || 'Save failed.'; msg.className='err'; }
+});
+document.getElementById('inkindForm').addEventListener('submit', async function(e){
+  e.preventDefault();
+  var msg = document.getElementById('inkindMsg');
+  msg.textContent = 'Saving…'; msg.className = '';
+  var fd = new FormData(e.target);
+  fd.append('action','addinkind'); fd.append('key', KEY);
+  var r = await fetch(BASE, {method:'POST', body: fd});
+  var j = await r.json();
+  if(j.ok){ msg.textContent = 'Saved.' + (j.matched ? ' Matched to registration.' : ''); msg.className='okmsg'; e.target.reset(); load(); }
   else { msg.textContent = j.error || 'Save failed.'; msg.className='err'; }
 });
 document.getElementById('reimbForm').addEventListener('submit', async function(e){
