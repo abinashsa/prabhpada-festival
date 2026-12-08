@@ -20,8 +20,8 @@
   .tab { padding:8px 18px; border:1px solid #e8dcc3; background:var(--card); border-radius:20px; cursor:pointer; font-family:Georgia,serif; font-size:15px; color:var(--ink); }
   .tab.active { background:var(--gold); color:#fff; border-color:var(--gold); }
   .exportbtn { margin-left:auto; background:transparent; color:var(--ink); }
-  #tab-reg, #tab-don, #tab-exp, #tab-inkind, #tab-trash { overflow-x:auto; }
-  #tab-reg table, #tab-don table, #tab-exp table, #tab-inkind table, #tab-trash table { min-width:560px; }
+  #tab-reg, #tab-don, #tab-exp, #tab-inkind, #tab-feedback, #tab-trash { overflow-x:auto; }
+  #tab-reg table, #tab-don table, #tab-exp table, #tab-inkind table, #tab-feedback table, #tab-trash table { min-width:560px; }
   table { width:100%; border-collapse:collapse; font-size:14px; }
   th, td { text-align:left; padding:8px 6px; border-bottom:1px solid #eee3cc; vertical-align:top; }
   th { color:#8a7a5f; font-weight:normal; font-style:italic; }
@@ -67,6 +67,7 @@
       <button class="tab" onclick="showTab('don',this)">Donations</button>
       <button class="tab" onclick="showTab('exp',this)">Expenses</button>
       <button class="tab" onclick="showTab('inkind',this)">In-Kind</button>
+      <button class="tab" onclick="showTab('feedback',this)">Feedback</button>
       <button class="tab" id="trashTabBtn" onclick="showTab('trash',this)">Trash</button>
       <button class="tab" onclick="showTab('email',this)">Email</button>
       <button class="exportbtn" onclick="exportCSV()">Export CSV</button>
@@ -169,6 +170,11 @@
       <hr style="border:none;border-top:1px solid #eee3cc;margin:16px 0">
       <div id="inkindTable"></div>
     </div>
+    <div class="card hidden" id="tab-feedback">
+      <h3 style="margin-top:0">Feedback from the website</h3>
+      <p style="color:#8a7a5f;font-size:14px;margin-top:0">What guests shared through the feedback form on legendaryfestival.org after the festival. A copy of each submission is also emailed to the organizer.</p>
+      <div id="feedbackTable"></div>
+    </div>
     <div class="card hidden" id="tab-trash"></div>
     <div class="card hidden" id="tab-email">
       <h3 style="margin-top:0">Send email</h3>
@@ -211,8 +217,8 @@
 <script>
 var KEY = '';
 var BASE = 'https://festival-api.abinash-a-sahoo.workers.dev/';
-var REG = [], DON = [], EXP = [], REIMB = [], INKIND = [];
-var TRASH = {registrations:[], donations:[], expenses:[], reimbursements:[], inkind:[]};
+var REG = [], DON = [], EXP = [], REIMB = [], INKIND = [], FEEDBACK = [];
+var TRASH = {registrations:[], donations:[], expenses:[], reimbursements:[], inkind:[], feedback:[]};
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function money(n){ return '$' + (parseFloat(n)||0).toFixed(2); }
 function fdate(s){ if(!s) return ''; try{ return new Date(s).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); }catch(e){ return s; } }
@@ -228,8 +234,8 @@ async function unlock(){
   load();
   prefillEmailTab();
 }
-async function load(){   try {     var r = await fetch(BASE + '?page=admindata', {headers:{'X-Admin-Key': KEY}});     var j = await r.json();     if(!j.ok){ document.getElementById('stats').innerHTML = '<div class="card" style="color:#a00">Error: ' + esc(j.error || 'Could not load.') + '</div>'; return; }     var s = j.summary;     REG = j.registrations || [];     DON = j.donations || [];     EXP = j.expenses || [];     REIMB = j.reimbursements || [];     INKIND = j.inkind || [];     document.getElementById('stats').innerHTML =       stat(money(s.donations),'Donations (' + s.donationCount + ')') +       stat(s.attendees,'Attendees') +       stat(money(s.expenses),'Expenses') +       stat(money(s.reimbursements || 0),'Reimbursements') +       stat(money(s.inkindTotal || 0),'In-Kind Donations (' + (s.inkindCount || 0) + ')') +       stat(money(s.donations - s.expenses),'Net') + stat(s.visitorTotal || 0,'Unique visitors \u00b7 today ' + (s.visitorToday || 0) + ' \u00b7 7-day ' + (s.visitorWeek || 0));     document.getElementById('tab-reg').innerHTML = regTable(REG);     document.getElementById('donTable').innerHTML = donTable(DON);     document.getElementById('expTable').innerHTML = expTable(EXP);     document.getElementById('payerSummary').innerHTML = payerSummary(EXP, REIMB);     document.getElementById('reimbTable').innerHTML = reimbTable(REIMB);     document.getElementById('inkindTable').innerHTML = inkindTable(INKIND);     TRASH = j.trash || {registrations:[], donations:[], expenses:[], reimbursements:[], inkind:[]};     document.getElementById('tab-trash').innerHTML = trashHTML();
-     refreshBlastCount();     var tn = (TRASH.registrations||[]).length + (TRASH.donations||[]).length + (TRASH.expenses||[]).length + (TRASH.inkind||[]).length;     document.getElementById('trashTabBtn').textContent = 'Trash' + (tn ? ' (' + tn + ')' : '');   } catch(e) {     document.getElementById('stats').innerHTML = '<div class="card" style="color:#a00">Connection error: ' + esc(e.message) + '</div>';   } }
+async function load(){   try {     var r = await fetch(BASE + '?page=admindata', {headers:{'X-Admin-Key': KEY}});     var j = await r.json();     if(!j.ok){ document.getElementById('stats').innerHTML = '<div class="card" style="color:#a00">Error: ' + esc(j.error || 'Could not load.') + '</div>'; return; }     var s = j.summary;     REG = j.registrations || [];     DON = j.donations || [];     EXP = j.expenses || [];     REIMB = j.reimbursements || [];     INKIND = j.inkind || [];     FEEDBACK = j.feedback || [];     document.getElementById('stats').innerHTML =       stat(money(s.donations),'Donations (' + s.donationCount + ')') +       stat(s.attendees,'Attendees') +       stat(money(s.expenses),'Expenses') +       stat(money(s.reimbursements || 0),'Reimbursements') +       stat(money(s.inkindTotal || 0),'In-Kind Donations (' + (s.inkindCount || 0) + ')') +       stat(money(s.donations - s.expenses),'Net') + stat(s.visitorTotal || 0,'Unique visitors \u00b7 today ' + (s.visitorToday || 0) + ' \u00b7 7-day ' + (s.visitorWeek || 0));     document.getElementById('tab-reg').innerHTML = regTable(REG);     document.getElementById('donTable').innerHTML = donTable(DON);     document.getElementById('expTable').innerHTML = expTable(EXP);     document.getElementById('payerSummary').innerHTML = payerSummary(EXP, REIMB);     document.getElementById('reimbTable').innerHTML = reimbTable(REIMB);     document.getElementById('inkindTable').innerHTML = inkindTable(INKIND);     document.getElementById('feedbackTable').innerHTML = feedbackTable(FEEDBACK);     TRASH = j.trash || {registrations:[], donations:[], expenses:[], reimbursements:[], inkind:[], feedback:[]};     document.getElementById('tab-trash').innerHTML = trashHTML();
+     refreshBlastCount();     var tn = (TRASH.registrations||[]).length + (TRASH.donations||[]).length + (TRASH.expenses||[]).length + (TRASH.inkind||[]).length + (TRASH.feedback||[]).length;     document.getElementById('trashTabBtn').textContent = 'Trash' + (tn ? ' (' + tn + ')' : '');   } catch(e) {     document.getElementById('stats').innerHTML = '<div class="card" style="color:#a00">Connection error: ' + esc(e.message) + '</div>';   } }
 function stat(v,l){ return '<div class="stat card"><div class="v">'+v+'</div><div class="l">'+l+'</div></div>'; }
 function regTable(rows){
   if(!rows.length) return '<p style="color:#8a7a5f">No registrations yet.</p>';
@@ -310,13 +316,13 @@ async function delReimb(id){
   if(j.ok) load(); else alert(j.error || 'Delete failed.');
 }
 function showTab(name, el){
-  ['reg','don','exp','inkind','trash','email'].forEach(function(t){ document.getElementById('tab-'+t).classList.add('hidden'); });
+  ['reg','don','exp','inkind','feedback','trash','email'].forEach(function(t){ document.getElementById('tab-'+t).classList.add('hidden'); });
   document.getElementById('tab-'+name).classList.remove('hidden');
   document.querySelectorAll('.tab').forEach(function(b){ b.classList.remove('active'); });
   el.classList.add('active');
 }
 function activeTabName(){
-  var tabs = ['reg','don','exp','inkind','trash','email'];
+  var tabs = ['reg','don','exp','inkind','feedback','trash','email'];
   for(var i=0;i<tabs.length;i++){ if(!document.getElementById('tab-'+tabs[i]).classList.contains('hidden')) return tabs[i]; }
   return 'reg';
 }
@@ -410,7 +416,7 @@ async function delReg(btn, id){
   }catch(e){ alert('Connection error: ' + e.message); load(); }
 }
 function trashHTML(){
-  var tr = TRASH.registrations || [], td = TRASH.donations || [], te = TRASH.expenses || [], tb = TRASH.reimbursements || [], tk = TRASH.inkind || [];
+  var tr = TRASH.registrations || [], td = TRASH.donations || [], te = TRASH.expenses || [], tb = TRASH.reimbursements || [], tk = TRASH.inkind || [], tf = TRASH.feedback || [];
   var h = '<h3 style="margin-top:0">Trash</h3>' +
     '<p style="color:#8a7a5f;font-size:14px;margin-top:0">Deleted and cancelled items rest here and do not count toward totals. <b>Restore</b> brings an item back; <b>Delete forever</b> removes it permanently.</p>';
   h += '<h4>Cancelled registrations (' + tr.length + ')</h4>';
@@ -460,7 +466,43 @@ function trashHTML(){
     });
     h += '</table>';
   }
+  h += '<h4>Deleted feedback (' + tf.length + ')</h4>';
+  if(!tf.length) h += '<p style="color:#8a7a5f">None.</p>';
+  else {
+    h += '<table><tr><th>Date</th><th>Name</th><th>Email</th><th>Rating</th><th>Feedback</th><th></th></tr>';
+    tf.forEach(function(r){
+      h += '<tr><td>'+fdate(r.created_at)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.email)+'</td><td>'+(r.rating ? r.rating + ' / 5' : '—')+'</td><td style="white-space:pre-wrap">'+esc(r.message)+'</td><td style="white-space:nowrap"><button class="small" onclick="restoreFeedback('+r.id+',this)">Restore</button> <button class="danger" onclick="wipeFeedback(this,'+r.id+')">Delete forever</button></td></tr>';
+    });
+    h += '</table>';
+  }
   return h;
+}
+function feedbackTable(rows){
+  if(!rows.length) return '<p style="color:#8a7a5f">No feedback yet.</p>';
+  var h = '<table><tr><th>Date</th><th>Name</th><th>Email</th><th>Rating</th><th>Feedback</th><th></th></tr>';
+  rows.forEach(function(r){
+    h += '<tr><td>'+fdate(r.created_at)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.email)+'</td><td>'+(r.rating ? r.rating + ' / 5' : '—')+'</td><td style="white-space:pre-wrap">'+esc(r.message)+'</td><td><button class="danger" onclick="delFeedback('+r.id+')">Delete</button></td></tr>';
+  });
+  return h + '</table>';
+}
+async function delFeedback(id){
+  if(!confirm('Delete this feedback?')) return;
+  var r = await fetch(BASE, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'deletefeedback', id:id, key:KEY})});
+  var j = await r.json();
+  if(j.ok) load(); else alert(j.error || 'Delete failed.');
+}
+async function restoreFeedback(id, btn){
+  btn.disabled = true; btn.textContent = 'Restoring…';
+  var r = await fetch(BASE, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'restorefeedback', id:id, key:KEY})});
+  var j = await r.json();
+  if(j.ok) load(); else { alert(j.error || 'Restore failed.'); load(); }
+}
+async function wipeFeedback(btn, id){
+  if(!armStep(btn)) return;
+  btn.disabled = true; btn.textContent = 'Deleting…';
+  var r = await fetch(BASE, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'permdeletefeedback', id:id, key:KEY})});
+  var j = await r.json();
+  if(j.ok) load(); else { alert(j.error || 'Delete failed.'); load(); }
 }
 async function restoreInkind(id, btn){
   btn.disabled = true; btn.textContent = 'Restoring…';

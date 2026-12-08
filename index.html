@@ -180,8 +180,8 @@
   .form-wrap::before{content:"";position:absolute;top:14px;left:14px;right:14px;bottom:14px;border:1px solid #ecdfb8;border-radius:2px;pointer-events:none;}
   .field{margin-bottom:18px;}
   label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--ink-soft);margin-bottom:6px;}
-  input[type=text],input[type=email],input[type=tel],input[type=number],textarea{width:100%;padding:11px 12px;border:1px solid #d8c79a;border-radius:2px;background:#fffef9;font-family:'Work Sans',sans-serif;font-size:16px;color:var(--ink);}
-  input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--saffron-dark);outline-offset:1px;}
+  input[type=text],input[type=email],input[type=tel],input[type=number],textarea,select{width:100%;padding:11px 12px;border:1px solid #d8c79a;border-radius:2px;background:#fffef9;font-family:'Work Sans',sans-serif;font-size:16px;color:var(--ink);}
+  input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--saffron-dark);outline-offset:1px;}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
   .seva-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-top:2px;}
   .seva-opt{display:flex;align-items:center;gap:9px;font-size:14.5px;text-transform:none;letter-spacing:normal;color:var(--ink);margin-bottom:0;cursor:pointer;font-family:'Work Sans',sans-serif;padding:9px 8px;}
@@ -225,10 +225,10 @@
            onerror="this.style.display='none'; this.parentElement.classList.add('img-missing');">
       <div class="portrait-fallback">🪷</div>
     </div>
-    <div class="eyebrow mono">You're Warmly Invited</div>
+    <div class="eyebrow mono">With Grateful Hearts</div>
     <div class="anniv-ribbon mono"><span>Celebrating 130 Years of Srila Prabhupada &middot; 1896 &ndash; 2026</span></div>
     <h1>The Legendary Festival</h1>
-    <p class="sub">A joyous day of kirtan, remembrance, and prasādam — honoring the life and mission of His Divine Grace A.C. Bhaktivedanta Swami Srila Prabhupada, the Founder-Ācārya of ISKCON. All devotees, families, and friends near and far are warmly welcome — come as you are.</p>
+    <p class="sub">The Legendary Festival has concluded — and what a day it was. On Saturday, December 5, devotees, families and friends gathered for a full day of kirtan, remembrance and prasādam, honoring the life and mission of His Divine Grace A.C. Bhaktivedanta Swami Srila Prabhupada, the Founder-Ācārya of ISKCON. Thank you to every guest, volunteer and donor who made it a day to remember.</p>
 
     <div class="sun-arc">
       <svg viewBox="0 0 520 130" fill="none">
@@ -241,26 +241,10 @@
     </div>
 
     <div class="hero-cta">
-      <a href="#register" class="btn">Register</a>
+      <a href="#feedback" class="btn">Share Your Feedback</a>
       <a class="btn btn-outline zeffy" hidden>Donate</a>
     </div>
 
-    <div class="save-share-caption mono">Spread the word</div>
-    <div class="save-share">
-      <a class="btn btn-sm btn-whatsapp" target="_blank" rel="noopener" href="https://wa.me/?text=Hare%20Krishna%21%20%F0%9F%99%8F%0A%0AWith%20great%20joy%2C%20we%20invite%20you%20to%20The%20Legendary%20Festival%20%E2%80%94%20a%20full%20day%20of%20soulful%20kirtan%2C%20enlightening%20discourse%2C%20and%20delicious%20prasadam%2C%20celebrating%20130%20years%20of%20His%20Divine%20Grace%20A.C.%20Bhaktivedanta%20Swami%20Srila%20Prabhupada%20%281896%E2%80%932026%29.%0A%0A%F0%9F%93%85%20Saturday%2C%20December%205%2C%202026%0A%F0%9F%95%99%2010%20AM%20%E2%80%93%209%20PM%0A%F0%9F%93%8D%20The%20Pilot%20School%2C%20Wilmington%2C%20Delaware%0A%0AAll%20are%20welcome%20%E2%80%94%20come%20as%20you%20are%2C%20and%20bring%20your%20family%20and%20friends.%20Kindly%20register%20at%20the%20link%20below%3A%0A%0Ahttps%3A%2F%2Flegendaryfestival.org%0A%0AWe%20can%27t%20wait%20to%20welcome%20you%21%20%F0%9F%99%8F">Share on WhatsApp</a>
-    </div>
-
-    <div class="countdown" id="countdown">
-      <div class="cd-caption mono">Until we gather</div>
-      <div class="cd-row">
-        <div class="cd-unit"><div class="cd-num" id="cd-days">&ndash;</div><div class="cd-label mono">Days</div></div>
-        <div class="cd-sep">:</div>
-        <div class="cd-unit"><div class="cd-num" id="cd-hours">&ndash;</div><div class="cd-label mono">Hours</div></div>
-        <div class="cd-sep">:</div>
-        <div class="cd-unit"><div class="cd-num" id="cd-minutes">&ndash;</div><div class="cd-label mono">Minutes</div></div>
-        <div class="cd-sep">:</div>
-        <div class="cd-unit"><div class="cd-num" id="cd-seconds">&ndash;</div><div class="cd-label mono">Seconds</div></div>
-      </div>
     </div>
   </div>
 </div>
@@ -435,7 +419,7 @@
 
 <div class="section" id="register">
   <div class="container">
-    <h2>Register</h2>
+    <h2>Thank You</h2>
     <div class="rule"></div>
     <p style="max-width:600px;color:var(--ink-soft);font-size:15px;margin-bottom:8px;">
       Kindly register below — you'll receive a confirmation email with a
@@ -528,15 +512,118 @@
     <div id="closedStage" style="display:none;">
       <div class="confirm">
         <div class="mark">✹</div>
-        <h3>Our Hall Is Full</h3>
+        <h3>The Festival Has Concluded</h3>
         <p style="color:var(--ink-soft);font-size:14.5px;">
-          Thank you for your enthusiasm — all 250 seats for The Legendary Festival are now taken,
-          so registrations are closed. If seats open up, we will share an update here. Hare Krishna!
+          Registration is closed, as the festival has concluded. Thank you to the 259 devotees
+          and friends who joined us on December 5 — it was a day we will always remember.
+        </p>
+        <p style="margin-top:14px;">
+          <a href="#feedback" class="btn">Share Your Feedback</a>
         </p>
       </div>
     </div>
   </div>
 </div>
+
+<div class="section" id="feedback" style="padding-top:0;">
+  <div class="container">
+    <h2>Share Your Feedback</h2>
+    <div class="rule"></div>
+    <p style="max-width:600px;color:var(--ink-soft);font-size:15px;margin-bottom:22px;">
+      Were you with us on December 5? We would love to hear from you — what touched your heart,
+      what you enjoyed, and what we can do better next time.
+    </p>
+
+    <div id="fbFormStage">
+      <form class="form-wrap" id="fbForm">
+        <div class="field">
+          <label for="fbName">Your Name</label>
+          <input type="text" id="fbName" required>
+          <div class="err" id="err-fbName">Please enter your name.</div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="fbEmail">Email (optional)</label>
+            <input type="email" id="fbEmail" placeholder="So we can thank you personally">
+            <div class="err" id="err-fbEmail">Please enter a valid email, or leave it blank.</div>
+          </div>
+          <div class="field">
+            <label for="fbRating">Your Experience (optional)</label>
+            <select id="fbRating">
+              <option value="">—</option>
+              <option value="5">★★★★★ — Wonderful</option>
+              <option value="4">★★★★ — Very good</option>
+              <option value="3">★★★ — Good</option>
+              <option value="2">★★ — Fair</option>
+              <option value="1">★ — Needs improvement</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fbMessage">Your Feedback</label>
+          <textarea id="fbMessage" rows="4" placeholder="What touched your heart? What can we do better next time?" required></textarea>
+          <div class="err" id="err-fbMessage">Please write a few words of feedback.</div>
+        </div>
+
+        <input type="text" id="fbWebsite" name="website" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+        <div class="err" id="err-fbSubmit">Sorry — we couldn't send your feedback. Please try again.</div>
+        <button type="submit" class="btn submit-btn" id="fbSubmitBtn">Send Feedback</button>
+      </form>
+    </div>
+
+    <div id="fbDoneStage" style="display:none;">
+      <div class="confirm">
+        <div class="mark">✓</div>
+        <h3>Thank You!</h3>
+        <p style="color:var(--ink-soft);font-size:14.5px;" id="fbDoneText">Thank you! Your feedback has been received. Hare Krishna!</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Post-festival feedback form — posts to the festival API worker. */
+(function(){
+  var form = document.getElementById('fbForm');
+  if(!form) return;
+  function showErr(id, on){ var e = document.getElementById(id); if(e) e.style.display = on ? 'block' : 'none'; }
+  form.addEventListener('submit', async function(ev){
+    ev.preventDefault();
+    var name = document.getElementById('fbName').value.trim();
+    var email = document.getElementById('fbEmail').value.trim();
+    var rating = document.getElementById('fbRating').value;
+    var message = document.getElementById('fbMessage').value.trim();
+    var ok = true;
+    showErr('err-fbName', false); showErr('err-fbEmail', false); showErr('err-fbMessage', false); showErr('err-fbSubmit', false);
+    if(!name){ showErr('err-fbName', true); ok = false; }
+    if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ showErr('err-fbEmail', true); ok = false; }
+    if(!message){ showErr('err-fbMessage', true); ok = false; }
+    if(!ok) return;
+    var btn = document.getElementById('fbSubmitBtn');
+    btn.disabled = true; btn.textContent = 'Sending…';
+    try {
+      var res = await fetch('https://festival-api.abinash-a-sahoo.workers.dev/', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({action:'feedback', name:name, email:email, rating:rating, message:message,
+          website: document.getElementById('fbWebsite').value})
+      });
+      var j = await res.json();
+      if(!j.ok) throw new Error(j.error || 'failed');
+      document.getElementById('fbDoneText').textContent =
+        'Thank you, ' + name.split(' ')[0] + '! Your feedback has been received. Hare Krishna!';
+      document.getElementById('fbFormStage').style.display = 'none';
+      document.getElementById('fbDoneStage').style.display = 'block';
+    } catch(e) {
+      showErr('err-fbSubmit', true);
+      btn.disabled = false; btn.textContent = 'Send Feedback';
+    }
+  });
+})();
+</script>
 
 <div class="section" style="padding-top:0;">
   <div class="container">
@@ -979,29 +1066,7 @@ document.getElementById('newRegBtn').addEventListener('click', ()=>{
 });
 </script>
 
-<script>
-/* Countdown to the festival — Saturday, December 5, 2026, 10:00 AM ET */
-(function(){
-  var target = new Date('2026-12-05T10:00:00-05:00').getTime();
-  var box = document.getElementById('countdown');
-  if(!box || isNaN(target)) return;
-  function pad(n){ return String(n).padStart(2,'0'); }
-  function tick(){
-    var diff = target - Date.now();
-    if(diff <= 0){
-      clearInterval(timer);
-      box.innerHTML = '<div class="cd-caption mono">The festival is here &mdash; Hare Krishna!</div>';
-      return;
-    }
-    document.getElementById('cd-days').textContent = Math.floor(diff / 86400000);
-    document.getElementById('cd-hours').textContent = pad(Math.floor(diff / 3600000) % 24);
-    document.getElementById('cd-minutes').textContent = pad(Math.floor(diff / 60000) % 60);
-    document.getElementById('cd-seconds').textContent = pad(Math.floor(diff / 1000) % 60);
-  }
-  var timer = setInterval(tick, 1000);
-  tick();
-})();
-</script>
+
 
 <script>
 /*
